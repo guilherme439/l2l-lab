@@ -1,0 +1,2 @@
+- Make sure you have the venv activated, before running anything.
+- Use `logging.getLogger("l2l_lab")` for output, not `print`.
