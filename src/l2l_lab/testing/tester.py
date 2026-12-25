@@ -9,6 +9,7 @@ import torch
 
 from l2l_lab._utils.checkpoint import CheckpointUtils
 from l2l_lab._utils.common import CommonUtils
+from l2l_lab._utils.paths import MODELS_DIR
 from l2l_lab.agents import Agent, PolicyAgent, RandomAgent
 from l2l_lab.configs.common.env_config import EnvConfig
 from l2l_lab.configs.testing.agents import (AlphaZeroMCTSAgentConfig,
@@ -21,8 +22,6 @@ from l2l_lab.reporting.types import GameReport
 import logging
 
 logger = logging.getLogger("l2l_lab")
-
-MODELS_DIR = Path("models")
 
 
 

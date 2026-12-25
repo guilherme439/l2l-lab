@@ -1,3 +1,4 @@
+import os
 from pathlib import Path
 
 import pytest
@@ -5,6 +6,9 @@ import pytest
 from _train_utils import remove_run
 
 _MODELS_DIR = Path("models")
+
+# Test runs never go to a models folder set outside the repo.
+os.environ.pop("L2L_MODELS_DIR", None)
 
 
 @pytest.fixture(autouse=True)

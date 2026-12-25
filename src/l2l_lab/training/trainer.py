@@ -11,6 +11,7 @@ from l2l_lab._utils.common import CommonUtils
 from l2l_lab._utils.exception_handler import ExceptionHandler
 from l2l_lab._utils.graphs import GraphsUtils
 from l2l_lab._utils.memory import MemorySampler
+from l2l_lab._utils.paths import MODELS_DIR
 from l2l_lab._utils.wandb import WandbUtils
 from l2l_lab.backends import get_backend
 from l2l_lab.backends.backend_base import StepResult
@@ -23,8 +24,6 @@ from l2l_lab.training.metrics_store import MetricsStore, MetricsView
 import logging
 
 logger = logging.getLogger("l2l_lab")
-
-MODELS_DIR = Path("models")
 
 _DESTRUCTIVE_ABORT_WAIT_SECONDS = 30
 _PLOT_MAX_POINTS = 2000

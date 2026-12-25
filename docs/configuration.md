@@ -4,6 +4,8 @@ All training runs are driven by a single YAML file parsed into `TrainingConfig`.
 
 Full examples live under [`configs/training/*.example.yml`](../configs/training/).
 
+The checkpoints, metrics and reports of a run go under `models/`, in the folder the command runs from. The `L2L_MODELS_DIR` environment variable puts it in another folder, for training and testing alike.
+
 ## Quick Links
 
 - [Top-Level](#top-level)

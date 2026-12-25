@@ -22,7 +22,7 @@ l2l-lab/
 ├── configs/                # YAML assets (training/, testing/, search/)
 ├── test/                   # pytest suite + tiny fixtures
 ├── docs/
-└── models/                 # runtime checkpoints (generated)
+└── models/                 # runtime checkpoints (generated), unless L2L_MODELS_DIR is set
 ```
 
 After `pip install -e .`, the package imports as `l2l_lab.*` (e.g. `from l2l_lab.agents import PolicyAgent`).
