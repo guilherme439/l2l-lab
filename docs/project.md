@@ -203,7 +203,7 @@ See [`pyproject.toml`](../pyproject.toml):
 
 ## Tests
 
-`python -m pytest` runs the suite. `test/test_profiling.py` is left out unless asked for with `python -m pytest -m profiling`: it trains on connect four under the profiler, with alphazoo and with PPO, for a few minutes each. It is the lab's longer test, to run after a big change, since some bugs only show once a training has run for a while.
+`python -m pytest` runs the suite. `test/test_profiling.py` is left out unless asked for with `python -m pytest -m profiling`: it trains on connect four under the profiler, with alphazoo (100 steps) and with PPO (200 iterations), about 15 minutes in all on 4 cores. It is the lab's longer test, to run after a big change, since some bugs only show once a training has run for a while.
 
 Two optional integrations are separate local projects, not declared dependencies - install each from its local clone when needed:
 

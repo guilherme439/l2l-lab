@@ -14,7 +14,7 @@ python -m pytest
 python -m pytest -m profiling
 ```
 
-It trains on connect four for a few minutes, once with alphazoo and once with PPO, under the profiler, and checks that each training reaches its last iteration and that its processes were profiled. Run it after a big change: some bugs only show once a training has gone on for a while. It is left out of `python -m pytest`.
+It trains on connect four, once with alphazoo and once with PPO, under the profiler (about 15 minutes in all on 4 cores), and checks that each training reaches its last iteration and that its processes were profiled. Run it after a big change: some bugs only show once a training has gone on for a while. It is left out of `python -m pytest`.
 
 Its profiles go to a temporary folder that pytest prints when the test fails.
 
