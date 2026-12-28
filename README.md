@@ -5,3 +5,7 @@ A laboratory for exploring learning-to-learn algorithms and reinforcement learni
 ## Installation
 
 - [Installation](docs/install.md)
+
+## Development
+
+- [Tests, the longer test, and profiling](docs/development.md)

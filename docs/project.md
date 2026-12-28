@@ -16,6 +16,7 @@ l2l-lab/
 │   ├── testing/            # tester.py (YAML-driven manual testing flow)
 │   ├── training/           # trainer.py, evaluator.py, metrics_store.py
 │   ├── reporting/          # diagnostic Markdown snapshot writer
+│   ├── profiling/          # py-spy profiling of a run and all its processes
 │   ├── _utils/              # internal-only helpers: CommonUtils, GraphsUtils, CheckpointUtils, SearchUtils, WandbUtils, ...
 │   ├── agents/  backends/  envs/  neural_networks/  rllib/
 │   └── configs/            # Python dataclass definitions
@@ -29,8 +30,8 @@ After `pip install -e .`, the package imports as `l2l_lab.*` (e.g. `from l2l_lab
 
 ## Entry Points
 
-- `l2l-lab {train|test} [--config PATH]` - installed console script (backed by `l2l_lab.cli:main`)
-- Equivalent: `python -m l2l_lab.cli {train|test} [--config PATH]`
+- `l2l-lab {train|test} [--config PATH] [--profile]` - installed console script (backed by `l2l_lab.cli:main`)
+- Equivalent: `python -m l2l_lab.cli {train|test} [--config PATH] [--profile]`
 - `l2l_lab.training.trainer.Trainer` - orchestrates training loop, metrics, checkpoints, evaluation
 - `l2l_lab.testing.tester.Tester` - evaluates saved policies against opponents
 
@@ -166,6 +167,12 @@ Opt-in diagnostic layer, enabled by setting `reporting.enabled: true` in the tra
 
 The Reporter runs its own worker thread for all file I/O and probe-state inference, so `emit_snapshot` (a Markdown snapshot) only enqueues work from the main thread and never blocks it. The trainer calls `emit_snapshot` once every eval in flight as of that snapshot's iteration has completed, passing a `MetricsView` the store built for that iteration (trailing window of scalars plus evaluation points up to it) and the model snapshot it captured for that step - the same snapshot mechanism the `EvalWorker` consumes. See `src/l2l_lab/reporting/` for the implementation.
 
+### Profiling (`l2l_lab.profiling`)
+
+`--profile` runs the same command again, without the flag, under `Profiler`, which writes to `profiling/{YYYYmmdd_HHMMSS}/` so every run keeps its own results. `Profiler.run(command)` starts `py-spy record --subprocesses --nonblocking` with the command as its child: py-spy then follows every process the command starts, Ray's workers included, whichever backend trains, and needs no ptrace permission beyond being their ancestor. py-spy runs in a session of its own, and `Profiler` passes SIGINT and SIGTERM on to the command, so Ctrl+C reaches only the command, which shuts down as it would unprofiled, while py-spy keeps recording until it exits.
+
+py-spy's recording does not say what each process is, so `ProcessTitles` polls the titles of every process under py-spy while the run goes on. Ray titles its workers after what they run (`ray::IDLE`, then `ray::Gamer.play_forever`), which groups them: a worker belongs to the last actor or task it ran (`Gamer`, `IpcInferenceReplica`, `Reanalyser`, `MultiAgentEnvRunner`, ...), a worker that never ran one to `IDLE`, the command itself to `main`, and any other process (Ray's dashboard, log monitor, agents) to its script or program. `SpeedscopeRecording` then splits the recording by process: one `{group}.speedscope.json`, or `{group}_{i}.speedscope.json` per process of a group with several, plus `{group}_all.speedscope.json` merging those by thread name, and a `summary.txt` with the run time and each process's file, pid, sampled seconds (added up over its threads, so a busy process with several threads can show more than the run time) and title.
+
 ### Weights & Biases (`l2l_lab._utils.wandb`)
 
 Opt-in cloud logging. When active, every per-iteration scalar handed to the trainer (`policy_loss`, `value_loss`, `combined_loss`, `learning_rate`, `replay_buffer_size`, `episode_len_mean`, `weight_max/min/avg`) and the nested `memory/*` series are streamed to a wandb run via `wandb.log(..., step=iteration)`. The nested `evaluations/*` series logs separately, through `log_evaluations(..., iteration)`, against a custom `eval_iteration` axis (`run.define_metric("evaluations/*", step_metric="eval_iteration")`, set up in `init`) rather than the training step: evaluations complete asynchronously and can land behind steps already logged, which `wandb.log(..., step=...)` would otherwise silently drop. `None` values are dropped before either call. `wandb.init` also enables wandb's built-in system monitor, so CPU %, RAM, GPU util, GPU memory, disk, and network metrics are logged automatically every ~15s.
@@ -193,6 +200,10 @@ See [`pyproject.toml`](../pyproject.toml):
 
 - Core `dependencies` - PyTorch, NumPy, PettingZoo, Gymnasium, Ray/RLlib, matplotlib, hexagdly, pyyaml, omegaconf, psutil, wandb.
 - `test` / `dev` groups - pytest, py-spy.
+
+## Tests
+
+`python -m pytest` runs the suite. `test/test_profiling.py` is left out unless asked for with `python -m pytest -m profiling`: it trains on connect four under the profiler, with alphazoo and with PPO, for a few minutes each. It is the lab's longer test, to run after a big change, since some bugs only show once a training has run for a while.
 
 Two optional integrations are separate local projects, not declared dependencies - install each from its local clone when needed:
 
