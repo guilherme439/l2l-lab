@@ -44,3 +44,5 @@ dev = [
 [tool.pytest.ini_options]
 testpaths = ["test"]
 python_classes = ["DoNotSearchClasses"] # We do not use class-based tests.
+markers = ["profiling: the long profiling test, which runs only when asked for with -m profiling"]
+addopts = "-m 'not profiling'"

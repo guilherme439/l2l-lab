@@ -1,0 +1,122 @@
+name: "_test_profiling_alphazero"
+
+common:
+  plot_interval: 25
+  info_interval: 10
+  eval_graph_split: 0
+  checkpoint_interval: 25
+
+env:
+  name: "connect_four"
+  obs_space_format: "channels_last"
+  kwargs: {}
+
+network:
+  architecture: "ResNet"
+  num_blocks: 2
+  num_filters: 16
+  batch_norm: true
+  policy_head:
+    name: "conv_projection"
+    activation: "relu"
+    final_activation: null
+    dense_layer_neurons: 32
+    conv_layer_channels: 8
+    batch_norm: true
+    hex: false
+  value_head:
+    name: "conv_projection"
+    activation: "relu"
+    final_activation: null
+    dense_layer_neurons: 32
+    conv_layer_channels: 8
+    batch_norm: true
+    hex: false
+
+backend:
+  name: "alphazoo"
+  continue_training: false
+  algorithm:
+    name: "alphazero"
+    config:
+      verbose: false
+      running:
+        running_mode: "asynchronous"
+        num_gamers: 3
+        training_steps: 100
+        asynchronous:
+          update_delay: 3
+          min_num_games: 6
+      data:
+        player_dependent_value: true
+      cache:
+        enabled: true
+        max_size: 20000
+      learning:
+        replay_buffer:
+          window_size: 20000
+          leak_chance: 0.0
+          reanalyse:
+            enabled: true
+            num_workers: 2
+            positions_per_step: 16
+            min_buffer_fill_ratio: 0.1
+            compress_games: true
+            search:
+              simulation:
+                mcts_simulations: 60
+        early_fill_buffer: true
+        value_loss: "SE"
+        policy_loss: "CE"
+        learning_method: "samples"
+        samples:
+          batch_size: 64
+          num_samples: 4
+          late_heavy: true
+      search:
+        simulation:
+          mcts_simulations: 30
+          keep_subtree: true
+          parallel_search: true
+          parallel:
+            num_search_threads: 3
+            virtual_loss: 3.0
+        uct:
+          pb_c_base: 2500
+          pb_c_init: 2.5
+        exploration:
+          number_of_softmax_moves: 10
+          epsilon_softmax_exploration: 0.35
+          epsilon_random_exploration: 0.0
+          value_factor: 1.0
+          root_exploration_distribution: "dirichlet"
+          root_exploration_fraction: 0.15
+          root_dist_alpha: 0.9
+      optimizer:
+        type: "Adam"
+      scheduler:
+        type: step
+        start_lr: 0.001
+        boundaries: [1000000]
+        gamma: 0.2
+
+evaluation:
+  training_eval:
+    - player: policy
+      opponent: random
+      games_per_player: 10
+      interval: 15
+    - player: alphazero_mcts
+      opponent: random
+      games_per_player: 2
+      interval: 50
+      search_config_path: "test/configs/search_test.yml"
+  checkpoint_eval:
+    - player: policy
+      opponent: policy
+      games_per_player: 4
+
+reporting:
+  enabled: true
+  interval: 50
+  sample_games_per_eval: 1
