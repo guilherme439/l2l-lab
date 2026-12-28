@@ -38,4 +38,4 @@ A Ray worker is named after the actor or task it runs, such as `Gamer`, `Reanaly
 
 Open the files at [speedscope.app](https://www.speedscope.app/).
 
-Ctrl+C stops the run as it would without `--profile`, and the profile covers its shutdown too. py-spy reads the processes without pausing them, which keeps the run close to its usual speed, at the cost of an occasional stack that mixes two moments.
+Ctrl+C stops the run as it would without `--profile`, and the profile covers its shutdown too. py-spy pauses each process for every sample it takes, so a profiled run is slower than usual: a small training took about twice as long.

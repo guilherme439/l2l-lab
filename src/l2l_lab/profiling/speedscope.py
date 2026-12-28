@@ -39,8 +39,7 @@ class SpeedscopeRecording:
     """
 
     def __init__(self, path: Path) -> None:
-        # A frame that py-spy read while the process changed it can hold bytes that are not UTF-8.
-        with open(path, encoding="utf-8", errors="replace") as file:
+        with open(path) as file:
             document = json.load(file)
         self._frames: list[dict] = document["shared"]["frames"]
         process_frames = {

@@ -44,17 +44,6 @@ def test_merging_joins_the_threads_that_share_a_name(tmp_path: Path) -> None:
     assert _profiles_in(tmp_path / "gamers.json") == expected_profiles
 
 
-def test_a_frame_that_is_not_utf8_is_read(tmp_path: Path) -> None:
-    garbled_frame = {"name": "", "file": "GARBLED", "line": 0, "col": None}
-    recording_path = _write_recording(tmp_path, [_thread(2, 2, "MainThread", [[_PLAY, garbled_frame]])])
-    recording_path.write_bytes(recording_path.read_bytes().replace(b"GARBLED", b"\xff\x8f"))
-    expected_stack_files = [["gamer.py", "��"]]
-
-    SpeedscopeRecording(recording_path).write_process(tmp_path / "gamer.json", 2, "ray::Gamer")
-
-    assert _stack_files_in(tmp_path / "gamer.json") == expected_stack_files
-
-
 def _thread(pid: int, tid: int, name: str, stacks: list[list[dict]]) -> tuple[str, list[list[dict]]]:
     parent_frames = _PROCESS_FRAMES if pid != 1 else _PROCESS_FRAMES[:1]
     return f'Process {pid} Thread {tid} "{name}"', [[*parent_frames, *stack] for stack in stacks]
@@ -93,9 +82,3 @@ def _profiles_in(path: Path) -> list[tuple[str, list[list[str]]]]:
         (profile["name"], [[frames[index]["name"] for index in stack] for stack in profile["samples"]])
         for profile in document["profiles"]
     ]
-
-
-def _stack_files_in(path: Path) -> list[list[str]]:
-    document = json.loads(path.read_text())
-    frames = document["shared"]["frames"]
-    return [[frames[index]["file"] for index in stack] for stack in document["profiles"][0]["samples"]]

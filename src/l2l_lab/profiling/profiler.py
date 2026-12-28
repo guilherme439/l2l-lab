@@ -75,11 +75,9 @@ class Profiler:
         if executable is None:
             raise RuntimeError("py-spy not found on PATH. Install with `pip install py-spy`.")
 
-        # Pausing every process for each sample made a small training take twice as long, against 1.4x without.
         spy_command = [
             executable, "record",
             "--subprocesses",
-            "--nonblocking",
             "--rate", str(self._SAMPLE_RATE_HZ),
             "--format", "speedscope",
             "--output", str(recording_path),
