@@ -124,7 +124,7 @@ Metrics and graphs are label-agnostic - `GraphsUtils.plot_evaluations` iterates 
 
 ### Configuration
 
-Python dataclasses live in `src/l2l_lab/configs/`; YAML files live at the repo root in `configs/`. `TrainingConfig.from_yaml` / `TestingConfig.from_yaml` load the YAML to a plain dict with OmegaConf, then build the dataclass tree through a Pydantic `TypeAdapter` (`from_dict`), which validates fields and dispatches the polymorphic sections.
+Python dataclasses live in `src/l2l_lab/configs/`; YAML files live at the repo root in `configs/`. `TrainingConfig.from_yaml` / `TestingConfig.from_yaml` load the YAML to a plain dict with OmegaConf, then build the dataclass tree through a Pydantic `TypeAdapter` (`from_dict`), which validates fields, rejects keys that are not fields (`extra="forbid"`, set on `TrainingConfig` and `TestingConfig`, which reaches every dataclass nested in them, and on the `TypeAdapter` of `BaseNetworkConfig.from_dict`), and dispatches the polymorphic sections.
 
 Polymorphic configs are Pydantic **discriminated unions** - a `BaseXConfig` plus `Literal`-tagged variant dataclasses, exposed as a union alias and resolved on a discriminator field:
 - `NetworkConfig` on `architecture` (`ResNetConfig`, `ConvNetConfig`, `RecurrentNetConfig`, `MLPNetConfig`, `SNNetConfig`); conv-based nets carry a `PolicyHeadConfig` / `ValueHeadConfig`, each a union on `name`.

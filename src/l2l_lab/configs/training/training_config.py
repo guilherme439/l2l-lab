@@ -3,7 +3,7 @@ from pathlib import Path
 from typing import Any
 
 from omegaconf import OmegaConf
-from pydantic import TypeAdapter
+from pydantic import ConfigDict, TypeAdapter, with_config
 
 from l2l_lab.configs.common.env_config import EnvConfig
 
@@ -14,6 +14,7 @@ from .network import NetworkConfig
 from .reporting_config import ReportingConfig
 
 
+@with_config(ConfigDict(extra="forbid"))
 @dataclass
 class TrainingConfig:
     name: str
