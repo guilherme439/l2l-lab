@@ -1,7 +1,7 @@
 from dataclasses import dataclass
 from typing import Any
 
-from pydantic import TypeAdapter
+from pydantic import ConfigDict, TypeAdapter
 
 
 @dataclass
@@ -17,4 +17,4 @@ class BaseNetworkConfig:
     @classmethod
     def from_dict(cls, data: dict[str, Any]) -> BaseNetworkConfig:
         from l2l_lab.configs.training.network import NetworkConfig
-        return TypeAdapter(NetworkConfig).validate_python(data)
+        return TypeAdapter(NetworkConfig, config=ConfigDict(extra="forbid")).validate_python(data)
