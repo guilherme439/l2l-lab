@@ -3,8 +3,8 @@ from typing import Optional
 
 
 PLAYER_TYPES = ("policy", "alphazero_mcts", "traditional_mcts")
-OPPONENT_TYPES = ("random", "policy", "alphazero_mcts", "traditional_mcts")
-TRAINING_EVAL_OPPONENT_TYPES = ("random", "traditional_mcts")
+OPPONENT_TYPES = ("random", "policy", "alphazero_mcts", "traditional_mcts", "perfect")
+TRAINING_EVAL_OPPONENT_TYPES = ("random", "traditional_mcts", "perfect")
 MCTS_PLAYER_TYPES = ("alphazero_mcts", "traditional_mcts")
 
 

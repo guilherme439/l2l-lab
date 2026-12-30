@@ -3,8 +3,9 @@ from typing import TYPE_CHECKING, Optional
 
 from l2l_lab._utils.common import CommonUtils
 from l2l_lab._utils.search import SearchUtils
-from l2l_lab.agents import PolicyAgent, RandomAgent
+from l2l_lab.agents import PerfectAgent, PolicyAgent, RandomAgent
 from l2l_lab.configs.training.evaluation_config import EvaluationConfig
+from l2l_lab.solvers import create_solver
 from l2l_lab.testing.tester import GameResults, Tester
 import logging
 
@@ -116,6 +117,8 @@ class Evaluator:
                 return self._build_policy_agent(model, name)
             case "alphazero_mcts":
                 return self._build_alphazero_mcts_agent(model, search_config_path, name)
+            case "perfect":
+                return PerfectAgent(create_solver(self.env_config.name), name=name)
             case _:
                 raise ValueError(f"Unsupported agent type for eval: {agent_type!r}")
 

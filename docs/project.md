@@ -131,8 +131,8 @@ All environments support action masking.
 ### Evaluation (`l2l_lab.training.evaluator`, `l2l_lab.configs.training.EvaluationConfig`)
 
 `EvaluationConfig` holds two lists of eval entries:
-- `training_eval` - fires every `interval` iterations during training. Allowed opponents are baselines that don't depend on a checkpoint: `random` or `traditional_mcts`.
-- `checkpoint_eval` - fires at every checkpoint save. Opponent may be `random`, `traditional_mcts`, or the previous checkpoint (`opponent: policy`/`alphazero_mcts`).
+- `training_eval` - fires every `interval` iterations during training. Allowed opponents are baselines that don't depend on a checkpoint: `random`, `traditional_mcts` or `perfect` (the `PerfectAgent`, in a game with a solver).
+- `checkpoint_eval` - fires at every checkpoint save. Opponent may be `random`, `traditional_mcts`, `perfect`, or the previous checkpoint (`opponent: policy`/`alphazero_mcts`).
 
 Each entry declares a `player` (`policy`, `alphazero_mcts`, or `traditional_mcts`), an `opponent`, a `games_per_player` count (games played with the player as p0 *and* as p1 - total 2N), and optionally a `search_config_path` (required whenever player or opponent is an mcts kind).
 

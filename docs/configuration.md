@@ -229,7 +229,7 @@ Fires on fixed iteration intervals. Opponents are restricted to baselines that d
 | Field | Type | Default | Description |
 |---|---|---|---|
 | `player` | `"policy" \| "alphazero_mcts" \| "traditional_mcts"` | *(required)* | Whether to evaluate the raw policy, a network-guided MCTS agent, or a traditional MCTS agent. |
-| `opponent` | `"random" \| "traditional_mcts"` | *(required)* | Baseline opponent. |
+| `opponent` | `"random" \| "traditional_mcts" \| "perfect"` | *(required)* | Baseline opponent. `perfect` needs a game with a solver. |
 | `games_per_player` | int | *(required)* | Games as P0 *and* as P1 (total = 2× this). |
 | `interval` | int | *(required)* | Fire every N iterations. |
 | `search_config_path` | str \| null | `null` | Required when `player` or `opponent` is an mcts kind. Path to a search YAML. |
@@ -241,7 +241,7 @@ Fires on every checkpoint save. Current model plays vs `random`, `traditional_mc
 | Field | Type | Default | Description |
 |---|---|---|---|
 | `player` | `"policy" \| "alphazero_mcts" \| "traditional_mcts"` | *(required)* | See above. |
-| `opponent` | `"random" \| "policy" \| "alphazero_mcts" \| "traditional_mcts"` | *(required)* | Opponent type. `policy` and `alphazero_mcts` use the most recent saved checkpoint. |
+| `opponent` | `"random" \| "policy" \| "alphazero_mcts" \| "traditional_mcts" \| "perfect"` | *(required)* | Opponent type. `policy` and `alphazero_mcts` use the most recent saved checkpoint. `perfect` needs a game with a solver. |
 | `games_per_player` | int | *(required)* | Games as P0 *and* as P1. |
 | `search_config_path` | str \| null | `null` | Required when `player` or `opponent` is an mcts kind. |
 
