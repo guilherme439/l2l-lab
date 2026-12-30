@@ -18,7 +18,7 @@ l2l-lab/
 │   ├── reporting/          # diagnostic Markdown snapshot writer
 │   ├── profiling/          # py-spy profiling of a run and all its processes
 │   ├── _utils/              # internal-only helpers: CommonUtils, GraphsUtils, CheckpointUtils, SearchUtils, WandbUtils, ...
-│   ├── agents/  backends/  envs/  neural_networks/  rllib/
+│   ├── agents/  backends/  envs/  neural_networks/  rllib/  solvers/
 │   └── configs/            # Python dataclass definitions
 ├── configs/                # YAML assets (training/, testing/, search/)
 ├── test/                   # pytest suite + tiny fixtures
@@ -101,6 +101,13 @@ RLlib adapters in `rllib/modules/networks/` wrap these as `RLModule` instances.
 - `TraditionalMCTSAgent` (optional - only available when `alphazoo` is installed) - runs alphazoo's traditional MCTS (uniform priors, random rollouts to terminal - no neural network). Each `choose_action` call runs a fresh search tree via `alphazoo.utils.select_action_with_traditional_mcts`. Configured via `TraditionalMCTSAgentConfig` with only `search_config_path`.
 
   See [`configs/testing/testing_mcts_config.example.yml`](../configs/testing/testing_mcts_config.example.yml) and [`configs/search/default.yml`](../configs/search/default.yml) for an example.
+- `PerfectAgent` - plays the move its game's `Solver` scores best, picking at random among the moves that tie for it. Configured via `PerfectAgentConfig` (`agent_type: perfect`), with no fields: the tester builds the solver of the env it plays in.
+
+### Solvers (`l2l_lab.solvers`)
+
+A `Solver` knows the game-theoretic score of every legal move in a position: `move_scores(env) -> dict[action, score]`, from the view of the player to move, positive for a win, zero for a draw, negative for a loss, higher being better. Solvers are registered per env name (`solvers/registry.py`, `create_solver(env_name)`, `register_solver(env_name, factory)`), like envs, so a game has at most one.
+
+- `ConnectFourSolver` (`solvers/connect_four.py`) - Pascal Pons' solver, a C++ program that runs in a process of its own and answers one position per line. It reads positions as move sequences, so the solver searches the board for an order of moves that reaches it. `L2L_CONNECT_FOUR_SOLVER` names the folder it was built in (see [install](install.md#connect-four-solver)).
 
 ### Environments (`l2l_lab.envs`)
 
@@ -130,7 +137,7 @@ Polymorphic configs are Pydantic **discriminated unions** - a `BaseXConfig` plus
 - `NetworkConfig` on `architecture` (`ResNetConfig`, `ConvNetConfig`, `RecurrentNetConfig`, `MLPNetConfig`, `SNNetConfig`); conv-based nets carry a `PolicyHeadConfig` / `ValueHeadConfig`, each a union on `name`.
 - `BackendConfig` on `name` (`RllibBackendConfig`, `AlphazooBackendConfig`).
 - `AlgorithmConfig` on `name` (`PPOAlgorithmConfig`, `IMPALAAlgorithmConfig`, `AlphazooAlgorithmConfig`); the rllib variants share an `iterations` count and carry their inner hyperparameter config (`AlgoPPOConfig` / `AlgoIMPALAConfig`).
-- `AgentConfig` on `agent_type` (`PolicyAgentConfig`, `RandomAgentConfig`, `AlphaZeroMCTSAgentConfig`, `TraditionalMCTSAgentConfig`).
+- `AgentConfig` on `agent_type` (`PolicyAgentConfig`, `RandomAgentConfig`, `AlphaZeroMCTSAgentConfig`, `TraditionalMCTSAgentConfig`, `PerfectAgentConfig`).
 
 `TrainingConfig` is layered: `name` + `common` + `env` + `network` + `backend` + `evaluation` + `reporting`. The backend owns `continue_training` / `continue_from_iteration` and, for alphazoo, `load_scheduler` / `load_optimizer`. `AlphazooAlgorithmConfig.config` holds the external `AlphaZooConfig`, built through `AlphaZooConfig.from_dict` so its own OmegaConf merge runs. `BaseNetworkConfig.from_dict` rebuilds a network config from the dict RLlib round-trips through `model_config`.
 

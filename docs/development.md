@@ -8,6 +8,8 @@ Everything here needs the editable install with the `dev` group (see [Installati
 python -m pytest
 ```
 
+The perfect player's tests are skipped unless `L2L_CONNECT_FOUR_SOLVER` is set (see [Connect four solver](install.md#connect-four-solver)).
+
 ### The longer test
 
 ```bash

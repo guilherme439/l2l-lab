@@ -47,7 +47,7 @@ Match `rocmX.Y` to your installed ROCm version (`cat /opt/rocm/.info/version`); 
 
 ## Optional dependencies
 
-l2l-lab integrates two optional projects, each installed from a local clone.
+l2l-lab integrates three optional projects, each from a local clone.
 
 ### AlphaZoo (backend)
 
@@ -63,6 +63,18 @@ The SCS game environment.
 
 ```bash
 pip install /path/to/RL-SCS
+```
+
+### Connect four solver
+
+What the perfect player (`agent_type: perfect`) plays connect four with: [Pascal Pons' solver](https://github.com/PascalPons/connect4), built with its opening book, in a folder that `L2L_CONNECT_FOUR_SOLVER` names.
+
+```bash
+git clone https://github.com/PascalPons/connect4.git /path/to/connect4
+cd /path/to/connect4
+make c4solver
+curl -LO https://github.com/PascalPons/connect4/releases/download/book/7x6.book
+export L2L_CONNECT_FOUR_SOLVER=/path/to/connect4
 ```
 
 

@@ -10,15 +10,16 @@ import torch
 from l2l_lab._utils.checkpoint import CheckpointUtils
 from l2l_lab._utils.common import CommonUtils
 from l2l_lab._utils.paths import MODELS_DIR
-from l2l_lab.agents import Agent, PolicyAgent, RandomAgent
+from l2l_lab.agents import Agent, PerfectAgent, PolicyAgent, RandomAgent
 from l2l_lab.configs.common.env_config import EnvConfig
 from l2l_lab.configs.testing.agents import (AlphaZeroMCTSAgentConfig,
-                                            BaseAgentConfig, PolicyAgentConfig,
-                                            RandomAgentConfig,
+                                            BaseAgentConfig, PerfectAgentConfig,
+                                            PolicyAgentConfig, RandomAgentConfig,
                                             TraditionalMCTSAgentConfig)
 from l2l_lab.configs.testing.testing_config import TestingConfig
 from l2l_lab.envs.registry import create_env
 from l2l_lab.reporting.types import GameReport
+from l2l_lab.solvers import create_solver
 import logging
 
 logger = logging.getLogger("l2l_lab")
@@ -223,6 +224,9 @@ class Tester:
                     obs_space_format=self.config.env.obs_space_format,
                     name="traditional_mcts",
                 )
+
+            case PerfectAgentConfig():
+                return PerfectAgent(create_solver(self.config.env.name))
 
             case _:
                 raise ValueError(f"Unknown agent config type: {type(agent_config)}")
