@@ -1,7 +1,7 @@
 import time
 from dataclasses import dataclass, field
 from pathlib import Path
-from typing import Any, Optional
+from typing import Any, Optional, Sequence
 
 import numpy as np
 from pettingzoo import AECEnv
@@ -66,9 +66,10 @@ class Tester:
         env_config: EnvConfig,
         num_games: int,
         reports_to_capture: int = 0,
+        opening: Sequence[int] = (),
     ) -> GameResults:
         """
-            Play `num_games` games with a fixed (p0, p1) pair.
+            Play `num_games` games with a fixed (p0, p1) pair, each starting after the moves of `opening`.
             Returns results from p0's perspective.
 
             The first ``reports_to_capture`` games have their move sequences
@@ -84,11 +85,13 @@ class Tester:
 
         for _ in range(num_games):
             env.reset()
+            for action in opening:
+                env.step(action)
             moves = 0
             capture = len(captured_reports) < reports_to_capture
             recorded_moves: list[tuple[str, Optional[int], dict[str, Any]]] = []
 
-            while not Tester._is_env_done(env):
+            while not Tester.is_game_over(env):
                 agent_id = env.agent_selection
                 obs = env.observe(agent_id)
                 action_mask = obs["action_mask"]
@@ -131,6 +134,55 @@ class Tester:
         avg_moves = (total_moves / num_games) if num_games > 0 else 0.0
         return GameResults(wins, losses, draws, num_games, avg_moves, elapsed, reports=captured_reports)
 
+    @staticmethod
+    def is_game_over(env: AECEnv) -> bool:
+        return all(env.terminations.values()) or all(env.truncations.values())
+
+    @staticmethod
+    def create_agent(agent_config: BaseAgentConfig, env_config: EnvConfig) -> Agent:
+        match agent_config:
+            case RandomAgentConfig():
+                return RandomAgent()
+
+            case PolicyAgentConfig():
+                cp_dir = Tester._get_checkpoint_dir(agent_config.model_name, agent_config.checkpoint)
+                backbone = CheckpointUtils.load_model(cp_dir)
+                label = f"{agent_config.model_name}@{agent_config.checkpoint}"
+                return PolicyAgent(backbone, env_config.obs_space_format, name=label)
+
+            case AlphaZeroMCTSAgentConfig():
+                from l2l_lab.agents import AlphaZeroMCTSAgent
+                from l2l_lab._utils.search import SearchUtils
+
+                cp_dir = Tester._get_checkpoint_dir(agent_config.model_name, agent_config.checkpoint)
+                backbone = CheckpointUtils.load_model(cp_dir)
+                search_config = SearchUtils.load_search_config(agent_config.search_config_path)
+                label = f"alphazero_mcts[{agent_config.model_name}@{agent_config.checkpoint}]"
+                return AlphaZeroMCTSAgent(
+                    model=backbone,
+                    is_recurrent=agent_config.is_recurrent,
+                    search_config=search_config,
+                    obs_space_format=env_config.obs_space_format,
+                    name=label,
+                )
+
+            case TraditionalMCTSAgentConfig():
+                from l2l_lab.agents import TraditionalMCTSAgent
+                from l2l_lab._utils.search import SearchUtils
+
+                search_config = SearchUtils.load_search_config(agent_config.search_config_path)
+                return TraditionalMCTSAgent(
+                    search_config=search_config,
+                    obs_space_format=env_config.obs_space_format,
+                    name="traditional_mcts",
+                )
+
+            case PerfectAgentConfig():
+                return PerfectAgent(create_solver(env_config.name))
+
+            case _:
+                raise ValueError(f"Unknown agent config type: {type(agent_config)}")
+
     def test(self) -> GameResults:
         logger.info("\n" + "=" * 70)
         logger.info("Testing Mode")
@@ -139,8 +191,8 @@ class Tester:
         logger.info(f"  Games: {self.config.num_games}")
         logger.info("=" * 70)
 
-        agent_p1 = self._create_agent(self.config.p1)
-        agent_p2 = self._create_agent(self.config.p2)
+        agent_p1 = Tester.create_agent(self.config.p1, self.config.env)
+        agent_p2 = Tester.create_agent(self.config.p2, self.config.env)
 
         logger.info(f"  P1 agent: {agent_p1.name}")
         logger.info(f"  P2 agent: {agent_p2.name}")
@@ -167,10 +219,6 @@ class Tester:
         return model_dir / "checkpoints" / str(checkpoint)
 
     @staticmethod
-    def _is_env_done(env) -> bool:
-        return all(env.terminations.values()) or all(env.truncations.values())
-
-    @staticmethod
     def _get_game_result(env) -> int:
         rewards = env.rewards
         if "player_0" in rewards and "player_1" in rewards:
@@ -185,47 +233,3 @@ class Tester:
         elif r0 < r1:
             return -1
         return 0
-
-    def _create_agent(self, agent_config: BaseAgentConfig) -> Agent:
-        match agent_config:
-            case RandomAgentConfig():
-                return RandomAgent()
-
-            case PolicyAgentConfig():
-                cp_dir = self._get_checkpoint_dir(agent_config.model_name, agent_config.checkpoint)
-                backbone = CheckpointUtils.load_model(cp_dir)
-                label = f"{agent_config.model_name}@{agent_config.checkpoint}"
-                return PolicyAgent(backbone, self.config.env.obs_space_format, name=label)
-
-            case AlphaZeroMCTSAgentConfig():
-                from l2l_lab.agents import AlphaZeroMCTSAgent
-                from l2l_lab._utils.search import SearchUtils
-
-                cp_dir = self._get_checkpoint_dir(agent_config.model_name, agent_config.checkpoint)
-                backbone = CheckpointUtils.load_model(cp_dir)
-                search_config = SearchUtils.load_search_config(agent_config.search_config_path)
-                label = f"alphazero_mcts[{agent_config.model_name}@{agent_config.checkpoint}]"
-                return AlphaZeroMCTSAgent(
-                    model=backbone,
-                    is_recurrent=agent_config.is_recurrent,
-                    search_config=search_config,
-                    obs_space_format=self.config.env.obs_space_format,
-                    name=label,
-                )
-
-            case TraditionalMCTSAgentConfig():
-                from l2l_lab.agents import TraditionalMCTSAgent
-                from l2l_lab._utils.search import SearchUtils
-
-                search_config = SearchUtils.load_search_config(agent_config.search_config_path)
-                return TraditionalMCTSAgent(
-                    search_config=search_config,
-                    obs_space_format=self.config.env.obs_space_format,
-                    name="traditional_mcts",
-                )
-
-            case PerfectAgentConfig():
-                return PerfectAgent(create_solver(self.config.env.name))
-
-            case _:
-                raise ValueError(f"Unknown agent config type: {type(agent_config)}")

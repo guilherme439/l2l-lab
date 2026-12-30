@@ -1,0 +1,15 @@
+env:
+  name: "connect_four"
+  obs_space_format: "channels_last"
+
+players:
+  - agent_type: "perfect"
+  - agent_type: "random"
+
+first_move_games: 2
+
+won_openings:
+  count: 4
+
+mistakes:
+  positions: 50

@@ -14,9 +14,12 @@ class PerfectAgent(Agent):
         self._solver = solver
         self.name = name
 
+    @staticmethod
+    def best_actions(move_scores: dict[int, int]) -> list[int]:
+        best_score = max(move_scores.values())
+        return [action for action, score in move_scores.items() if score == best_score]
+
     @override
     def choose_action(self, env: AECEnv) -> int:
-        scores = self._solver.move_scores(env)
-        best_score = max(scores.values())
-        best_actions = [action for action, score in scores.items() if score == best_score]
-        return random.choice(best_actions)
+        move_scores = self._solver.move_scores(env)
+        return random.choice(PerfectAgent.best_actions(move_scores))

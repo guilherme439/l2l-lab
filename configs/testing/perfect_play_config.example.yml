@@ -1,0 +1,25 @@
+env:
+  name: "connect_four"
+  obs_space_format: "channels_last"
+
+players:
+  - agent_type: "alphazero_mcts"
+    model_name: "trained"
+    checkpoint: 100
+    search_config_path: "configs/search/complete_search_config.example.yml"
+  - agent_type: "policy"
+    model_name: "trained"
+    checkpoint: 100
+
+first_move_games: 100
+
+won_openings:
+  count: 500
+  min_moves: 1
+  max_moves: 8
+
+mistakes:
+  positions: 2000
+  random_move_chance: 0.25
+
+seed: 0

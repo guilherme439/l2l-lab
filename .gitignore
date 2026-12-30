@@ -13,6 +13,7 @@ configs/training/*
 configs/testing/*
 !configs/testing/testing_config.example.yml
 !configs/testing/testing_mcts_config.example.yml
+!configs/testing/perfect_play_config.example.yml
 
 configs/search/*
 !configs/search/complete_search_config.example.yml

@@ -6,6 +6,7 @@ from l2l_lab.agents import PerfectAgent
 from l2l_lab.configs.common.env_config import EnvConfig
 from l2l_lab.envs.registry import create_env
 from l2l_lab.solvers import create_solver
+from l2l_lab.testing.perfect_play import PerfectPlayTester
 from l2l_lab.testing.tester import Tester
 
 pytestmark = pytest.mark.skipif(
@@ -14,6 +15,7 @@ pytestmark = pytest.mark.skipif(
 )
 
 CONNECT_FOUR = EnvConfig(name="connect_four", obs_space_format="channels_first", kwargs={})
+PERFECT_PLAY_CONFIG_PATH = os.path.join(os.path.dirname(__file__), "configs", "perfect_play_test.yml")
 
 
 def test_connect_four_solver_scores_the_empty_board() -> None:
@@ -44,3 +46,14 @@ def test_perfect_agent_moving_first_wins_against_itself() -> None:
     results = Tester.play_games(first, second, CONNECT_FOUR, games)
 
     assert results.wins == games
+
+
+def test_perfect_play_tells_the_perfect_player_from_a_random_one() -> None:
+    tester = PerfectPlayTester(PERFECT_PLAY_CONFIG_PATH)
+
+    perfect, random = tester.test()
+
+    assert perfect.first_move_games.wins == tester.config.first_move_games
+    assert perfect.won_openings.wins == tester.config.won_openings.count
+    assert perfect.mistakes.mistakes == 0
+    assert random.mistakes.mistakes > 0

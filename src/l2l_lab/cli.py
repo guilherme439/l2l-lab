@@ -6,6 +6,7 @@ from datetime import datetime
 from pathlib import Path
 
 from l2l_lab.profiling import Profiler
+from l2l_lab.testing.perfect_play import PerfectPlayTester
 from l2l_lab.testing.tester import Tester
 from l2l_lab.training.trainer import Trainer
 import logging
@@ -23,6 +24,7 @@ warnings.filterwarnings(
 
 DEFAULT_TRAINING_CONFIG_PATH = "configs/training/ppo_training_config.example.yml"
 DEFAULT_TESTING_CONFIG_PATH = "configs/testing/testing_config.example.yml"
+DEFAULT_PERFECT_PLAY_CONFIG_PATH = "configs/testing/perfect_play_config.example.yml"
 PROFILING_DIR = Path("profiling")
 
 
@@ -30,8 +32,8 @@ def main():
     parser = argparse.ArgumentParser(description="L2L Lab - Training and Testing")
     parser.add_argument(
         "mode",
-        choices=["train", "test"],
-        help="Run mode: 'train' for training, 'test' for checkpoint testing"
+        choices=["train", "test", "perfect-play"],
+        help="Run mode: 'train' for training, 'test' for checkpoint testing, 'perfect-play' for testing against a game's solver"
     )
     parser.add_argument(
         "--config",
@@ -60,6 +62,12 @@ def main():
                 profile(args.mode, config_path)
             else:
                 test(config_path)
+        elif args.mode == "perfect-play":
+            config_path = args.config or DEFAULT_PERFECT_PLAY_CONFIG_PATH
+            if args.profile:
+                profile(args.mode, config_path)
+            else:
+                perfect_play(config_path)
         logger.info("\nDone!")
     except KeyboardInterrupt:
         sys.exit(130)
@@ -82,6 +90,10 @@ def test(config_path: str):
     except Exception as e:
         logger.error(f"\n✗ Error: {e}")
         traceback.print_exc()
+
+
+def perfect_play(config_path: str) -> None:
+    PerfectPlayTester(config_path).test()
 
 
 def profile(mode: str, config_path: str) -> None:

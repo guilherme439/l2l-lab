@@ -30,10 +30,11 @@ After `pip install -e .`, the package imports as `l2l_lab.*` (e.g. `from l2l_lab
 
 ## Entry Points
 
-- `l2l-lab {train|test} [--config PATH] [--profile]` - installed console script (backed by `l2l_lab.cli:main`)
-- Equivalent: `python -m l2l_lab.cli {train|test} [--config PATH] [--profile]`
+- `l2l-lab {train|test|perfect-play} [--config PATH] [--profile]` - installed console script (backed by `l2l_lab.cli:main`)
+- Equivalent: `python -m l2l_lab.cli {train|test|perfect-play} [--config PATH] [--profile]`
 - `l2l_lab.training.trainer.Trainer` - orchestrates training loop, metrics, checkpoints, evaluation
 - `l2l_lab.testing.tester.Tester` - evaluates saved policies against opponents
+- `l2l_lab.testing.perfect_play.PerfectPlayTester` - measures how close agents come to perfect play, in a game with a solver
 
 ## Architecture
 
@@ -108,6 +109,16 @@ RLlib adapters in `rllib/modules/networks/` wrap these as `RLModule` instances.
 A `Solver` knows the game-theoretic score of every legal move in a position: `move_scores(env) -> dict[action, score]`, from the view of the player to move, positive for a win, zero for a draw, negative for a loss, higher being better. Solvers are registered per env name (`solvers/registry.py`, `create_solver(env_name)`, `register_solver(env_name, factory)`), like envs, so a game has at most one.
 
 - `ConnectFourSolver` (`solvers/connect_four.py`) - Pascal Pons' solver, a C++ program that runs in a process of its own and answers one position per line. It reads positions as move sequences, so the solver searches the board for an order of moves that reaches it. `L2L_CONNECT_FOUR_SOLVER` names the folder it was built in (see [install](install.md#connect-four-solver)).
+
+### Perfect play (`l2l_lab.testing.perfect_play`)
+
+`l2l-lab perfect-play --config PATH` measures each agent in `players` against the solver of the env, all of them on the same openings and positions, which the config's `seed` draws (see [`configs/testing/perfect_play_config.example.yml`](../configs/testing/perfect_play_config.example.yml)). Each of the three tests runs when its section is in the config:
+
+- `first_move_games` - games in which the agent moves first, against the `PerfectAgent`.
+- `won_openings` - games against the `PerfectAgent`, each from an opening of `min_moves` to `max_moves` random moves after which the player to move wins, and the agent is that player. An opening can come up more than once.
+- `mistakes` - the share of `positions` in which the agent's move throws away a win or a draw. The positions are the ones where some move does, met in games of the perfect player that plays a random move instead with `random_move_chance`.
+
+`Tester.play_games` plays the games, from the moves of an `opening`, and `Tester.create_agent` builds the agents, for both testers.
 
 ### Environments (`l2l_lab.envs`)
 
