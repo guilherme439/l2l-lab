@@ -54,6 +54,16 @@ class CheckpointUtils:
         return torch.load(path, weights_only=False, map_location="cpu")
 
     @staticmethod
+    def load_model(checkpoint_dir: Path) -> nn.Module:
+        """The model a checkpoint holds, on the cpu and in eval mode."""
+        template_path = CheckpointUtils.get_network_template_path(checkpoint_dir)
+        model = torch.load(template_path, weights_only=False, map_location="cpu")
+        state_dict = CheckpointUtils.load_checkpoint_file(checkpoint_dir / "weights.pt")
+        CheckpointUtils.load_model_state_dict(model, state_dict)
+        model.eval()
+        return model
+
+    @staticmethod
     def load_model_state_dict(model: nn.Module, state_dict: dict[str, Any]) -> None:
         """Load `state_dict` into `model`, falling back to non-strict on architecture mismatch.
         """

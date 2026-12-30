@@ -118,11 +118,7 @@ class AlphaZooBackend(AlgorithmBackend):
 
     @override
     def get_model_from_checkpoint(self, checkpoint_dir: Path) -> nn.Module:
-        model = torch.load(CheckpointUtils.get_network_template_path(checkpoint_dir), weights_only=False)
-        state_dict = CheckpointUtils.load_checkpoint_file(checkpoint_dir / "weights.pt")
-        CheckpointUtils.load_model_state_dict(model, state_dict)
-        model.eval()
-        return model
+        return CheckpointUtils.load_model(checkpoint_dir)
 
     @override
     def get_weight_parameters(self) -> Optional[Iterator]:

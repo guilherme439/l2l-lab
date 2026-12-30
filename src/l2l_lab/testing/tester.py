@@ -5,7 +5,6 @@ from typing import Any, Optional
 
 import numpy as np
 from pettingzoo import AECEnv
-import torch
 
 from l2l_lab._utils.checkpoint import CheckpointUtils
 from l2l_lab._utils.common import CommonUtils
@@ -194,7 +193,7 @@ class Tester:
 
             case PolicyAgentConfig():
                 cp_dir = self._get_checkpoint_dir(agent_config.model_name, agent_config.checkpoint)
-                backbone = self._create_backbone(cp_dir)
+                backbone = CheckpointUtils.load_model(cp_dir)
                 label = f"{agent_config.model_name}@{agent_config.checkpoint}"
                 return PolicyAgent(backbone, self.config.env.obs_space_format, name=label)
 
@@ -203,7 +202,7 @@ class Tester:
                 from l2l_lab._utils.search import SearchUtils
 
                 cp_dir = self._get_checkpoint_dir(agent_config.model_name, agent_config.checkpoint)
-                backbone = self._create_backbone(cp_dir)
+                backbone = CheckpointUtils.load_model(cp_dir)
                 search_config = SearchUtils.load_search_config(agent_config.search_config_path)
                 label = f"alphazero_mcts[{agent_config.model_name}@{agent_config.checkpoint}]"
                 return AlphaZeroMCTSAgent(
@@ -230,10 +229,3 @@ class Tester:
 
             case _:
                 raise ValueError(f"Unknown agent config type: {type(agent_config)}")
-
-    def _create_backbone(self, checkpoint_dir: Path) -> torch.nn.Module:
-        backbone = torch.load(CheckpointUtils.get_network_template_path(checkpoint_dir), weights_only=False)
-        state_dict = CheckpointUtils.load_checkpoint_file(checkpoint_dir / "weights.pt")
-        CheckpointUtils.load_model_state_dict(backbone, state_dict)
-        backbone.eval()
-        return backbone
